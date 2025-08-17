@@ -1,19 +1,23 @@
 const {nanoid} = require("nanoid");
-const Url = require("../models/url")
+const Url = require("../models/url.js")
 
 async function HandleGenerateShortUrl(req ,res){
     const body = req.body;
     if(!body.url) return res.status(400).json({error : "url is required"})
-   const shortID  = nanoid(8)
+   const shortId  = nanoid(8)
    await Url.create({
-    shortId : shortID,
+    shortId : shortId,
     redirectUrl :  body.url,
-    visitHistory : []
+    visitHistory : [],
+    createdBy: req.user._id
    })
-
-   return res.json({id : shortID});
-
+   
+   return res.render("home" , {
+    id: shortId
+   })
 }
+
+
 
 async function getAnalytics(req ,res){
     const shortId =  req.parasm.shortID;
